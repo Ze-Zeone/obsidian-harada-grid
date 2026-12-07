@@ -112,7 +112,7 @@ test("summary contains internal links and streak values", () => {
     notePath: "Harada/Привычки/Прогулка.md",
     streak: { current: 4, best: 8, total: 12, last: "2026-12-07" }
   }], "2026-12-07");
-  assert.match(markdown, /\[\[Harada\/Привычки\/Прогулка\|Прогулка\]\]/);
+  assert.match(markdown, /\[\[Harada\/Привычки\/Прогулка\\\|Прогулка\]\]/);
   assert.match(markdown, /\| Здоровье \| .* \| 4 \| 8 \| 12 \| 2026-12-07 \|/);
 });
 

@@ -152,7 +152,7 @@ test("built plugin creates notes, expands directions, tracks streaks and protect
   assert.match(note.content, /- \[x\] \d{4}-\d{2}-\d{2}/);
   await plugin.updateSummary();
   const summary = vault.getFileByPath(plugin.settings.summaryPath);
-  assert.match(summary.content, /\[\[Harada\/Привычки\/Прогулка\|Прогулка\]\]/);
+  assert.match(summary.content, /\[\[Harada\/Привычки\/Прогулка\\\|Прогулка\]\]/);
   assert.match(summary.content, /\| Здоровье \| .* \| 1 \| 1 \| 1 \|/);
 
   await plugin.toggleHabit(0, 0);

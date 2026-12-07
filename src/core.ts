@@ -257,7 +257,7 @@ export function buildSummary(
     for (const entry of entries) {
       const title = escapeTable(entry.habit);
       lines.push(
-        `| ${escapeTable(entry.direction)} | [[${linkPath(entry.notePath)}|${title}]] | ${entry.streak.current} | ${entry.streak.best} | ${entry.streak.total} | ${entry.streak.last ?? "—"} |`
+        `| ${escapeTable(entry.direction)} | [[${linkPath(entry.notePath)}\\|${title}]] | ${entry.streak.current} | ${entry.streak.best} | ${entry.streak.total} | ${entry.streak.last ?? "—"} |`
       );
     }
   }

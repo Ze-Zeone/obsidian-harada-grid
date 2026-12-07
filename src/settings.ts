@@ -53,7 +53,7 @@ export class HaradaSettingTab extends PluginSettingTab {
       .setName(t("settingsNotesFolder"))
       .setDesc(t("settingsNotesFolderDesc"))
       .addText((text) => text
-        .setPlaceholder("30_Areas/34_Life/Harada/")
+        .setPlaceholder(t("folderInputPlaceholder"))
         .setValue(this.plugin.settings.notesFolder)
         .onChange(async (value) => {
           this.plugin.settings.notesFolder = normalizeFolderPath(value || this.plugin.settings.notesFolder);
@@ -70,7 +70,7 @@ export class HaradaSettingTab extends PluginSettingTab {
       .setName(t("settingsSummaryFolder"))
       .setDesc(t("settingsSummaryFolderDesc"))
       .addText((text) => text
-        .setPlaceholder("30_Areas/34_Life/Harada/")
+        .setPlaceholder(t("folderInputPlaceholder"))
         .setValue(getParentPath(this.plugin.settings.summaryPath))
         .onChange(async (value) => setSummaryFolder(value)))
       .addButton((button) => button

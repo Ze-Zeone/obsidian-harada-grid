@@ -40,12 +40,12 @@ test("normalization adds new settings without changing saved content", () => {
 
 test("legacy summary folder paths ending in a slash are migrated correctly", () => {
   assert.equal(
-    normalizeSummaryPath("30_Areas/34_Life/Harada/", "ru"),
-    "30_Areas/34_Life/Harada/Стрики.md"
+    normalizeSummaryPath("Personal/Habits/", "ru"),
+    "Personal/Habits/Стрики.md"
   );
   assert.equal(
-    normalizeSummaryPath("30_Areas/34_Life/Harada\\", "en"),
-    "30_Areas/34_Life/Harada/Streaks.md"
+    normalizeSummaryPath("Personal/Habits\\", "en"),
+    "Personal/Habits/Streaks.md"
   );
   assert.equal(normalizeSummaryPath("Harada/Report", "en"), "Harada/Report.md");
   assert.equal(normalizeSummaryPath("Harada/Report.md", "en"), "Harada/Report.md");
