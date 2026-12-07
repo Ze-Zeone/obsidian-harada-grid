@@ -59,8 +59,9 @@ Removing a cell only removes it from the board. The linked Markdown note and its
 ## Settings
 
 - **Interface language:** Auto, English, or Russian. Auto follows the Obsidian language. Existing user-defined goal and direction names are left unchanged.
-- **Habit notes folder:** Destination for newly created habit notes.
-- **Streak summary file:** Path of the generated Markdown report. A file without the `harada_summary: true` marker is never overwritten.
+- **Habit notes folder:** An existing vault folder for new habit notes. Enter a path such as `30_Areas/34_Life/Harada/` or click **Choose** to select it from a folder list.
+- **Streak summary folder:** An existing vault folder for the generated report. Folders are never created automatically; create the folder in Obsidian first.
+- **Summary file name:** For example, `Streaks.md`. The file is created in the selected folder when the summary is generated. A file without the `harada_summary: true` marker is never overwritten.
 - **Open notes in a new tab:** Controls habit notes and the summary.
 - **Reset grid:** Restores the default 64 empty cells without deleting notes.
 

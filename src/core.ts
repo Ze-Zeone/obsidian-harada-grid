@@ -20,6 +20,22 @@ export function createDefaultSettings(language: Language = "ru"): HaradaSettings
 
 export const DEFAULT_SETTINGS = createDefaultSettings();
 
+export function normalizeSummaryPath(value: string, language: Language = "ru"): string {
+  const raw = value.trim().replace(/\\/g, "/");
+  const fallbackName = language === "en" ? "Streaks.md" : "Стрики.md";
+  if (!raw) return fallbackName;
+  if (raw.endsWith("/")) {
+    const folder = normalizeVaultPath(raw);
+    return folder ? `${folder}/${fallbackName}` : fallbackName;
+  }
+  const path = normalizeVaultPath(raw);
+  return path.toLowerCase().endsWith(".md") ? path : `${path}.md`;
+}
+
+function normalizeVaultPath(value: string): string {
+  return value.replace(/\/{2,}/g, "/").replace(/^(?:\.\/|\/)+/, "").replace(/\/+$/g, "");
+}
+
 const DIRECTION_TITLE_KEYS: TranslationKey[] = [
   "directionHealth",
   "directionGrowth",
@@ -89,7 +105,7 @@ export function normalizeData(value: unknown, language: Language = "ru"): Plugin
         ? saved.settings.notesFolder
         : defaultSettings.notesFolder,
       summaryPath: typeof saved.settings?.summaryPath === "string" && saved.settings.summaryPath.trim()
-        ? saved.settings.summaryPath
+        ? normalizeSummaryPath(saved.settings.summaryPath, language)
         : defaultSettings.summaryPath,
       openNotesInNewTab: typeof saved.settings?.openNotesInNewTab === "boolean"
         ? saved.settings.openNotesInNewTab

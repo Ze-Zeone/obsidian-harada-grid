@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, getLanguage, normalizePath } from "obsidian";
+import { Notice, Plugin, TFile, TFolder, getLanguage, normalizePath } from "obsidian";
 import { resolveLanguage, translate, type TranslationKey } from "./i18n";
 import {
   DEFAULT_SETTINGS,
@@ -8,6 +8,7 @@ import {
   createHabit,
   localDate,
   normalizeData,
+  normalizeSummaryPath,
   toggleCompletion,
   type SummaryEntry
 } from "./core";
@@ -106,17 +107,24 @@ export default class HaradaPlugin extends Plugin {
     }
   }
 
-  async setHabitTitle(directionIndex: number, habitIndex: number, title: string): Promise<void> {
+  async setHabitTitle(directionIndex: number, habitIndex: number, title: string): Promise<boolean> {
     const habit = this.board.directions[directionIndex].habits[habitIndex];
+    const previousTitle = habit.title;
     habit.title = title;
-    await this.ensureHabitNote(directionIndex, habitIndex);
+    const file = await this.ensureHabitNote(directionIndex, habitIndex);
+    if (!file) {
+      habit.title = previousTitle;
+      return false;
+    }
     await this.savePluginData();
     await this.updateSummary();
     this.refreshViews();
+    return true;
   }
 
   async openHabit(directionIndex: number, habitIndex: number): Promise<void> {
     const file = await this.ensureHabitNote(directionIndex, habitIndex);
+    if (!file) return;
     await this.app.workspace.getLeaf(this.settings.openNotesInNewTab ? "tab" : false).openFile(file);
   }
 
@@ -135,6 +143,7 @@ export default class HaradaPlugin extends Plugin {
 
   async toggleHabit(directionIndex: number, habitIndex: number): Promise<void> {
     const file = await this.ensureHabitNote(directionIndex, habitIndex);
+    if (!file) return;
     const today = localDate();
     const content = await this.app.vault.read(file);
     const result = toggleCompletion(content, today, this.t("noteCompletionHeading"));
@@ -152,7 +161,7 @@ export default class HaradaPlugin extends Plugin {
     if (file) await this.app.workspace.getLeaf(this.settings.openNotesInNewTab ? "tab" : false).openFile(file);
   }
 
-  async updateSummary(): Promise<string | null> {
+  async updateSummary(createIfMissing = true): Promise<string | null> {
     const entries: SummaryEntry[] = [];
     for (const direction of this.board.directions) {
       for (const habit of direction.habits) {
@@ -169,10 +178,7 @@ export default class HaradaPlugin extends Plugin {
       }
     }
 
-    const path = normalizePath(this.settings.summaryPath.toLowerCase().endsWith(".md")
-      ? this.settings.summaryPath
-      : `${this.settings.summaryPath}.md`);
-    await this.ensureParentFolder(path);
+    const path = normalizeSummaryPath(this.settings.summaryPath, this.language);
     const content = buildSummary(this.board.goal, entries, localDate(), this.language);
     const existing = this.app.vault.getFileByPath(path);
     if (existing) {
@@ -183,6 +189,11 @@ export default class HaradaPlugin extends Plugin {
       }
       await this.app.vault.modify(existing, content);
     } else {
+      if (!createIfMissing) return null;
+      if (!this.folderExists(getParentPath(path))) {
+        new Notice(this.t("folderNotFound", { path: getParentPath(path) }));
+        return null;
+      }
       await this.app.vault.create(path, content);
     }
     return path;
@@ -203,7 +214,7 @@ export default class HaradaPlugin extends Plugin {
     this.refreshViews();
   }
 
-  private async ensureHabitNote(directionIndex: number, habitIndex: number): Promise<TFile> {
+  private async ensureHabitNote(directionIndex: number, habitIndex: number): Promise<TFile | null> {
     const direction = this.board.directions[directionIndex];
     const habit = direction.habits[habitIndex];
     if (habit.notePath) {
@@ -211,12 +222,15 @@ export default class HaradaPlugin extends Plugin {
       if (existing) return existing;
     }
 
-    const folder = normalizePath(this.settings.notesFolder || DEFAULT_SETTINGS.notesFolder);
-    await this.ensureFolder(folder);
+    const folder = normalizePath(this.settings.notesFolder || DEFAULT_SETTINGS.notesFolder).replace(/\/+$/g, "");
+    if (!this.folderExists(folder)) {
+      new Notice(this.t("folderNotFound", { path: folder }));
+      return null;
+    }
     const baseName = sanitizeFileName(habit.title || this.t("newHabitDefault"), this.t("newHabitDefault"));
-    let path = normalizePath(`${folder}/${baseName}.md`);
+    let path = normalizePath(folder ? `${folder}/${baseName}.md` : `${baseName}.md`);
     if (this.app.vault.getAbstractFileByPath(path)) {
-      path = normalizePath(`${folder}/${baseName}-${habit.id.slice(-6)}.md`);
+      path = normalizePath(folder ? `${folder}/${baseName}-${habit.id.slice(-6)}.md` : `${baseName}-${habit.id.slice(-6)}.md`);
     }
 
     const content = [
@@ -240,20 +254,15 @@ export default class HaradaPlugin extends Plugin {
     return file;
   }
 
-  private async ensureParentFolder(path: string): Promise<void> {
-    const separator = path.lastIndexOf("/");
-    if (separator > 0) await this.ensureFolder(path.slice(0, separator));
+  private folderExists(path: string): boolean {
+    if (!path || path === ".") return true;
+    return this.app.vault.getAbstractFileByPath(path) instanceof TFolder;
   }
+}
 
-  private async ensureFolder(path: string): Promise<void> {
-    const normalized = normalizePath(path);
-    if (!normalized || normalized === "." || this.app.vault.getAbstractFileByPath(normalized)) return;
-    const separator = normalized.lastIndexOf("/");
-    if (separator > 0) await this.ensureFolder(normalized.slice(0, separator));
-    if (!this.app.vault.getAbstractFileByPath(normalized)) {
-      await this.app.vault.createFolder(normalized);
-    }
-  }
+function getParentPath(path: string): string {
+  const separator = path.lastIndexOf("/");
+  return separator >= 0 ? path.slice(0, separator) : "";
 }
 
 function isHaradaSummary(content: string): boolean {

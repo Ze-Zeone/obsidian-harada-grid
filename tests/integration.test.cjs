@@ -8,6 +8,12 @@ class TFile {
   }
 }
 
+class TFolder {
+  constructor(path) {
+    this.path = path;
+  }
+}
+
 class Notice {
   static messages = [];
   constructor(message) {
@@ -18,6 +24,7 @@ class Notice {
 class EmptyClass {}
 const obsidianStub = {
   App: EmptyClass,
+  FuzzySuggestModal: EmptyClass,
   ItemView: EmptyClass,
   Menu: EmptyClass,
   Modal: EmptyClass,
@@ -26,6 +33,7 @@ const obsidianStub = {
   PluginSettingTab: EmptyClass,
   Setting: EmptyClass,
   TFile,
+  TFolder,
   getLanguage: () => "ru",
   normalizePath: (path) => path.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\.\//, ""),
   setIcon: () => undefined
@@ -58,11 +66,11 @@ class FakeVault {
   }
 
   getAbstractFileByPath(path) {
-    return this.files.get(path) ?? (this.folders.has(path) ? { path } : null);
+    return this.files.get(path) ?? [...this.folders].find((folder) => folder.path === path) ?? null;
   }
 
   async createFolder(path) {
-    this.folders.add(path);
+    this.folders.add(new TFolder(path));
   }
 
   async create(path, content) {
@@ -118,8 +126,19 @@ test("built plugin creates notes, expands directions, tracks streaks and protect
 
   assert.equal(plugin.board.directions.length, 8);
   assert.equal(plugin.board.directions[0].habits.length, 8);
+  assert.equal(vault.folders.size, 0, "Loading the plugin must not create folders");
+  assert.equal(vault.files.size, 0, "Loading the plugin must not create notes");
 
-  await plugin.setHabitTitle(0, 0, "Прогулка");
+  const createdWithoutFolder = await plugin.setHabitTitle(0, 0, "Прогулка");
+  assert.equal(createdWithoutFolder, false);
+  assert.equal(plugin.board.directions[0].habits[0].title, "");
+  assert.equal(vault.folders.size, 0, "A missing folder must not be created automatically");
+  assert.equal(vault.files.size, 0);
+  assert.match(Notice.messages.at(-1), /не существует/);
+
+  await vault.createFolder("Harada");
+  await vault.createFolder("Harada/Привычки");
+  assert.equal(await plugin.setHabitTitle(0, 0, "Прогулка"), true);
   const habit = plugin.board.directions[0].habits[0];
   const note = vault.getFileByPath(habit.notePath);
   assert.ok(note instanceof TFile);
@@ -160,6 +179,12 @@ test("built plugin creates notes, expands directions, tracks streaks and protect
   assert.equal(result, null);
   assert.equal(note.content, originalHabitContent);
   assert.match(Notice.messages.at(-1), /является обычной заметкой/);
+
+  plugin.settings.summaryPath = "Missing/Streaks.md";
+  assert.equal(await plugin.updateSummary(), null);
+  assert.equal(vault.getAbstractFileByPath("Missing"), null);
+  assert.equal(vault.getFileByPath("Missing/Streaks.md"), null);
+  assert.match(Notice.messages.at(-1), /не существует/);
 
   plugin.onunload();
 });

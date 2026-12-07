@@ -252,8 +252,8 @@ export class HaradaView extends ItemView {
       habit.title,
       this.plugin.t("habitPlaceholder"),
       async (value) => {
-        await this.plugin.setHabitTitle(directionIndex, habitIndex, value);
-        await this.plugin.openHabit(directionIndex, habitIndex);
+        const saved = await this.plugin.setHabitTitle(directionIndex, habitIndex, value);
+        if (saved) await this.plugin.openHabit(directionIndex, habitIndex);
       },
       this.plugin.language
     ).open();

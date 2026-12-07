@@ -28,7 +28,7 @@ test("normalization preserves expanded directions and fills missing data", () =>
   assert.equal(normalized.board.directions[0].habits[8].notePath, "Harada/Extra.md");
   assert.equal(normalized.board.directions[1].habits.length, 8);
   assert.equal(normalized.settings.notesFolder, "Harada/Привычки");
-  assert.equal(normalized.settings.summaryPath, "Summary");
+  assert.equal(normalized.settings.summaryPath, "Summary.md");
 });
 
 test("completion parser accepts valid checkboxes and ignores unchecked or invalid dates", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildSummary, createDefaultBoard, createDefaultSettings, normalizeData } from "../src/core";
+import { buildSummary, createDefaultBoard, createDefaultSettings, normalizeData, normalizeSummaryPath } from "../src/core";
 import { formatActionCount, resolveLanguage, translate } from "../src/i18n";
 
 test("auto language follows Obsidian and explicit choices take priority", () => {
@@ -36,6 +36,19 @@ test("normalization adds new settings without changing saved content", () => {
   assert.equal(normalized.settings.summaryPath, "My/Summary.md");
   assert.equal(normalized.settings.language, "auto");
   assert.equal(normalized.settings.openNotesInNewTab, true);
+});
+
+test("legacy summary folder paths ending in a slash are migrated correctly", () => {
+  assert.equal(
+    normalizeSummaryPath("30_Areas/34_Life/Harada/", "ru"),
+    "30_Areas/34_Life/Harada/Стрики.md"
+  );
+  assert.equal(
+    normalizeSummaryPath("30_Areas/34_Life/Harada\\", "en"),
+    "30_Areas/34_Life/Harada/Streaks.md"
+  );
+  assert.equal(normalizeSummaryPath("Harada/Report", "en"), "Harada/Report.md");
+  assert.equal(normalizeSummaryPath("Harada/Report.md", "en"), "Harada/Report.md");
 });
 
 test("English summary and interpolation contain no Russian system labels", () => {
