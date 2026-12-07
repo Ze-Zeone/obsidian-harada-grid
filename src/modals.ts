@@ -75,7 +75,7 @@ export class ConfirmModal extends Modal {
       .addButton((button) => button.setButtonText(translate(this.language, "cancel")).onClick(() => this.close()))
       .addButton((button) => button
         .setButtonText(this.confirmText)
-        .setWarning()
+        .setDestructive()
         .onClick(async () => {
           await this.onConfirm();
           this.close();

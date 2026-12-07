@@ -79,9 +79,9 @@ export class HaradaView extends ItemView {
     });
 
     const help = root.createDiv("harada-help");
-    help.createEl("span", { text: this.plugin.t("helpOpen") });
-    help.createEl("span", { text: this.plugin.t("helpCheck") });
-    help.createEl("span", { text: this.plugin.t("helpResize") });
+    help.createSpan({ text: this.plugin.t("helpOpen") });
+    help.createSpan({ text: this.plugin.t("helpCheck") });
+    help.createSpan({ text: this.plugin.t("helpResize") });
   }
 
   private renderCenter(): HTMLElement {
@@ -128,7 +128,7 @@ export class HaradaView extends ItemView {
   }
 
   private renderDirectionHub(direction: Direction, directionIndex: number): HTMLElement {
-    const hub = createEl("div");
+    const hub = createDiv();
     hub.className = "harada-direction-hub";
     const title = hub.createEl("button", {
       cls: "harada-direction-title",
@@ -153,14 +153,14 @@ export class HaradaView extends ItemView {
   }
 
   private renderHabit(habit: Habit, directionIndex: number, habitIndex: number): HTMLElement {
-    const tile = createEl("div");
+    const tile = createDiv();
     tile.className = "harada-habit";
     if (this.completedToday.has(habit.id)) tile.addClass("is-complete");
 
     if (!habit.title) {
       const empty = tile.createEl("button", "harada-empty-habit");
       setIcon(empty, "plus");
-      empty.createEl("span", { text: this.plugin.t("action") });
+      empty.createSpan({ text: this.plugin.t("action") });
       empty.addEventListener("click", () => this.promptHabit(directionIndex, habitIndex));
       return tile;
     }

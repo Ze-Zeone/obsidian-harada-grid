@@ -20,6 +20,8 @@ An expandable Harada method board for Obsidian. Break one main goal into eight d
 
 ### Manual installation
 
+Requires Obsidian **1.13.0** or newer.
+
 1. Download `main.js`, `manifest.json`, and `styles.css` from a release.
 2. Create the folder `<your-vault>/.obsidian/plugins/harada-grid`.
 3. Copy the three files into that folder.
@@ -89,7 +91,7 @@ The integration test exercises the built `main.js` against an in-memory Obsidian
 
 ## Versioning and releases
 
-The plugin version is stored in `package.json` and `manifest.json`. `versions.json` maps plugin versions to the minimum compatible Obsidian version. Release tags use the exact semantic version without a `v` prefix, for example `1.0.1`.
+The plugin version is stored in `package.json` and `manifest.json`. `versions.json` maps plugin versions to the minimum compatible Obsidian version. Release tags use the exact semantic version without a `v` prefix, for example `1.0.2`.
 
 Pushing a version tag runs the GitHub Actions release workflow. It installs dependencies, runs the tests, builds the plugin, creates GitHub artifact attestations, and publishes `main.js`, `manifest.json`, and `styles.css` as release assets.
 

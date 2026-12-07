@@ -1,8 +1,6 @@
-import { App, PluginSettingTab, Setting, normalizePath, type SettingDefinitionItem } from "obsidian";
-import { FolderSuggestModal } from "./folder-suggest";
+import { App, PluginSettingTab, normalizePath, type SettingDefinitionItem } from "obsidian";
 import { ConfirmModal } from "./modals";
 import type HaradaPlugin from "./main";
-import type { LanguagePreference } from "./types";
 
 export class HaradaSettingTab extends PluginSettingTab {
   constructor(app: App, private readonly plugin: HaradaPlugin) {
@@ -56,6 +54,27 @@ export class HaradaSettingTab extends PluginSettingTab {
         name: t("settingsOpenNewTab"),
         desc: t("settingsOpenNewTabDesc"),
         control: { key: "openNotesInNewTab", type: "toggle" }
+      },
+      {
+        name: t("openGrid"),
+        desc: t("openGridDesc"),
+        action: () => {
+          void this.plugin.activateView();
+        }
+      },
+      {
+        name: t("resetGrid"),
+        desc: t("resetGridDesc"),
+        action: () => {
+          new ConfirmModal(
+            this.app,
+            t("resetGridTitle"),
+            t("resetGridMessage"),
+            t("resetConfirm"),
+            async () => this.plugin.resetBoard(),
+            this.plugin.language
+          ).open();
+        }
       }
     ];
   }
@@ -81,7 +100,8 @@ export class HaradaSettingTab extends PluginSettingTab {
       const fileName = getFileName(this.plugin.settings.summaryPath);
       this.plugin.settings.summaryPath = folder ? `${folder}/${fileName}` : fileName;
     } else if (key === "summaryFileName" && typeof value === "string") {
-      const fileName = sanitizeSummaryFileName(value);
+      const currentName = getFileName(this.plugin.settings.summaryPath);
+      const fileName = sanitizeSummaryFileName(value.trim() ? value : currentName);
       const folder = getParentPath(this.plugin.settings.summaryPath);
       this.plugin.settings.summaryPath = folder ? `${folder}/${fileName}` : fileName;
     } else if (key === "openNotesInNewTab" && typeof value === "boolean") {
@@ -95,119 +115,6 @@ export class HaradaSettingTab extends PluginSettingTab {
       await this.plugin.updateSummary(false);
       this.plugin.refreshViews();
     }
-  }
-
-  display(): void {
-    const { containerEl } = this;
-    const t = this.plugin.t.bind(this.plugin);
-    containerEl.empty();
-    new Setting(containerEl).setName("Harada Grid").setHeading();
-
-    const chooseFolder = (onChoose: (path: string) => Promise<void>) => {
-      new FolderSuggestModal(
-        this.app,
-        t("folderPickerPlaceholder"),
-        async (folder) => {
-          await onChoose(folder.path);
-          this.display();
-        }
-      ).open();
-    };
-
-    const setSummaryFolder = async (value: string) => {
-      const folder = normalizeFolderPath(value);
-      const fileName = getFileName(this.plugin.settings.summaryPath);
-      this.plugin.settings.summaryPath = folder ? `${folder}/${fileName}` : fileName;
-      await this.plugin.savePluginData();
-    };
-
-    new Setting(containerEl)
-      .setName(t("settingsLanguage"))
-      .setDesc(t("settingsLanguageDesc"))
-      .addDropdown((dropdown) => dropdown
-        .addOption("auto", t("languageAuto"))
-        .addOption("en", t("languageEnglish"))
-        .addOption("ru", t("languageRussian"))
-        .setValue(this.plugin.settings.language)
-        .onChange(async (value) => {
-          this.plugin.settings.language = value as LanguagePreference;
-          await this.plugin.savePluginData();
-          await this.plugin.updateSummary(false);
-          this.display();
-          this.plugin.refreshViews();
-        }));
-
-    new Setting(containerEl)
-      .setName(t("settingsNotesFolder"))
-      .setDesc(t("settingsNotesFolderDesc"))
-      .addText((text) => text
-        .setPlaceholder(t("folderInputPlaceholder"))
-        .setValue(this.plugin.settings.notesFolder)
-        .onChange(async (value) => {
-          this.plugin.settings.notesFolder = normalizeFolderPath(value || this.plugin.settings.notesFolder);
-          await this.plugin.savePluginData();
-        }))
-      .addButton((button) => button
-        .setButtonText(t("chooseFolder"))
-        .onClick(() => chooseFolder(async (path) => {
-          this.plugin.settings.notesFolder = path;
-          await this.plugin.savePluginData();
-        })));
-
-    new Setting(containerEl)
-      .setName(t("settingsSummaryFolder"))
-      .setDesc(t("settingsSummaryFolderDesc"))
-      .addText((text) => text
-        .setPlaceholder(t("folderInputPlaceholder"))
-        .setValue(getParentPath(this.plugin.settings.summaryPath))
-        .onChange(async (value) => setSummaryFolder(value)))
-      .addButton((button) => button
-        .setButtonText(t("chooseFolder"))
-        .onClick(() => chooseFolder(setSummaryFolder)));
-
-    new Setting(containerEl)
-      .setName(t("settingsSummaryFileName"))
-      .setDesc(t("settingsSummaryFileNameDesc"))
-      .addText((text) => text
-        .setPlaceholder(this.plugin.language === "en" ? "Streaks.md" : "Стрики.md")
-        .setValue(getFileName(this.plugin.settings.summaryPath))
-        .onChange(async (value) => {
-          const fileName = sanitizeSummaryFileName(value || getFileName(this.plugin.settings.summaryPath));
-          const folder = getParentPath(this.plugin.settings.summaryPath);
-          this.plugin.settings.summaryPath = folder ? `${folder}/${fileName}` : fileName;
-          await this.plugin.savePluginData();
-        }));
-
-    new Setting(containerEl)
-      .setName(t("settingsOpenNewTab"))
-      .setDesc(t("settingsOpenNewTabDesc"))
-      .addToggle((toggle) => toggle
-        .setValue(this.plugin.settings.openNotesInNewTab)
-        .onChange(async (value) => {
-          this.plugin.settings.openNotesInNewTab = value;
-          await this.plugin.savePluginData();
-        }));
-
-    new Setting(containerEl)
-      .setName(t("openGrid"))
-      .setDesc(t("openGridDesc"))
-      .addButton((button) => button.setButtonText(t("open")).setCta().onClick(() => {
-        void this.plugin.activateView();
-      }));
-
-    new Setting(containerEl)
-      .setName(t("resetGrid"))
-      .setDesc(t("resetGridDesc"))
-      .addButton((button) => button.setButtonText(t("resetConfirm")).setWarning().onClick(() => {
-        new ConfirmModal(
-          this.app,
-          t("resetGridTitle"),
-          t("resetGridMessage"),
-          t("resetConfirm"),
-          async () => this.plugin.resetBoard(),
-          this.plugin.language
-        ).open();
-      }));
   }
 }
 
