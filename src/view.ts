@@ -128,7 +128,7 @@ export class HaradaView extends ItemView {
   }
 
   private renderDirectionHub(direction: Direction, directionIndex: number): HTMLElement {
-    const hub = document.createElement("div");
+    const hub = createEl("div");
     hub.className = "harada-direction-hub";
     const title = hub.createEl("button", {
       cls: "harada-direction-title",
@@ -153,7 +153,7 @@ export class HaradaView extends ItemView {
   }
 
   private renderHabit(habit: Habit, directionIndex: number, habitIndex: number): HTMLElement {
-    const tile = document.createElement("div");
+    const tile = createEl("div");
     tile.className = "harada-habit";
     if (this.completedToday.has(habit.id)) tile.addClass("is-complete");
 
@@ -295,7 +295,7 @@ export class HaradaView extends ItemView {
 }
 
 function createSection(className: string): HTMLElement {
-  const section = document.createElement("section");
+  const section = createEl("section");
   section.className = className;
   return section;
 }

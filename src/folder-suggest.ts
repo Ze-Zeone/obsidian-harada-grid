@@ -9,14 +9,13 @@ export class FolderSuggestModal extends FuzzySuggestModal<TFolder> {
     super(app);
   }
 
-  onOpen(): void {
-    super.onOpen();
+  async onOpen(): Promise<void> {
+    await super.onOpen();
     this.setPlaceholder(this.placeholder);
   }
 
   getItems(): TFolder[] {
-    return this.app.vault.getAllLoadedFiles()
-      .filter((file): file is TFolder => file instanceof TFolder && file.path !== "/")
+    return this.app.vault.getAllFolders(false)
       .sort((left, right) => left.path.localeCompare(right.path));
   }
 

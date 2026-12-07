@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, normalizePath } from "obsidian";
+import { App, PluginSettingTab, Setting, normalizePath, type SettingDefinitionItem } from "obsidian";
 import { FolderSuggestModal } from "./folder-suggest";
 import { ConfirmModal } from "./modals";
 import type HaradaPlugin from "./main";
@@ -9,11 +9,99 @@ export class HaradaSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    const t = this.plugin.t.bind(this.plugin);
+    return [
+      {
+        name: t("settingsLanguage"),
+        desc: t("settingsLanguageDesc"),
+        control: {
+          key: "language",
+          type: "dropdown",
+          options: {
+            auto: t("languageAuto"),
+            en: t("languageEnglish"),
+            ru: t("languageRussian")
+          }
+        }
+      },
+      {
+        name: t("settingsNotesFolder"),
+        desc: t("settingsNotesFolderDesc"),
+        control: {
+          key: "notesFolder",
+          type: "folder",
+          placeholder: t("folderInputPlaceholder")
+        }
+      },
+      {
+        name: t("settingsSummaryFolder"),
+        desc: t("settingsSummaryFolderDesc"),
+        control: {
+          key: "summaryFolder",
+          type: "folder",
+          placeholder: t("folderInputPlaceholder")
+        }
+      },
+      {
+        name: t("settingsSummaryFileName"),
+        desc: t("settingsSummaryFileNameDesc"),
+        control: {
+          key: "summaryFileName",
+          type: "text",
+          placeholder: this.plugin.language === "en" ? "Streaks.md" : "Стрики.md"
+        }
+      },
+      {
+        name: t("settingsOpenNewTab"),
+        desc: t("settingsOpenNewTabDesc"),
+        control: { key: "openNotesInNewTab", type: "toggle" }
+      }
+    ];
+  }
+
+  getControlValue(key: string): unknown {
+    switch (key) {
+      case "summaryFolder": return getParentPath(this.plugin.settings.summaryPath);
+      case "summaryFileName": return getFileName(this.plugin.settings.summaryPath);
+      case "language": return this.plugin.settings.language;
+      case "notesFolder": return this.plugin.settings.notesFolder;
+      case "openNotesInNewTab": return this.plugin.settings.openNotesInNewTab;
+      default: return undefined;
+    }
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    if (key === "language" && (value === "auto" || value === "en" || value === "ru")) {
+      this.plugin.settings.language = value;
+    } else if (key === "notesFolder" && typeof value === "string") {
+      this.plugin.settings.notesFolder = normalizeFolderPath(value);
+    } else if (key === "summaryFolder" && typeof value === "string") {
+      const folder = normalizeFolderPath(value);
+      const fileName = getFileName(this.plugin.settings.summaryPath);
+      this.plugin.settings.summaryPath = folder ? `${folder}/${fileName}` : fileName;
+    } else if (key === "summaryFileName" && typeof value === "string") {
+      const fileName = sanitizeSummaryFileName(value);
+      const folder = getParentPath(this.plugin.settings.summaryPath);
+      this.plugin.settings.summaryPath = folder ? `${folder}/${fileName}` : fileName;
+    } else if (key === "openNotesInNewTab" && typeof value === "boolean") {
+      this.plugin.settings.openNotesInNewTab = value;
+    } else {
+      return;
+    }
+
+    await this.plugin.savePluginData();
+    if (key === "language") {
+      await this.plugin.updateSummary(false);
+      this.plugin.refreshViews();
+    }
+  }
+
   display(): void {
     const { containerEl } = this;
     const t = this.plugin.t.bind(this.plugin);
     containerEl.empty();
-    containerEl.createEl("h2", { text: "Harada Grid" });
+    new Setting(containerEl).setName("Harada Grid").setHeading();
 
     const chooseFolder = (onChoose: (path: string) => Promise<void>) => {
       new FolderSuggestModal(

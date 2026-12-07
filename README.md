@@ -89,7 +89,9 @@ The integration test exercises the built `main.js` against an in-memory Obsidian
 
 ## Versioning and releases
 
-The plugin version is stored in `package.json` and `manifest.json`. `versions.json` maps plugin versions to the minimum compatible Obsidian version. A release archive should contain `main.js`, `manifest.json`, and `styles.css`.
+The plugin version is stored in `package.json` and `manifest.json`. `versions.json` maps plugin versions to the minimum compatible Obsidian version. Release tags use the exact semantic version without a `v` prefix, for example `1.0.1`.
+
+Pushing a version tag runs the GitHub Actions release workflow. It installs dependencies, runs the tests, builds the plugin, creates GitHub artifact attestations, and publishes `main.js`, `manifest.json`, and `styles.css` as release assets.
 
 ## License
 

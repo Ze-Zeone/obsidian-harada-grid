@@ -32,12 +32,12 @@ export default class HaradaPlugin extends Plugin {
     this.addRibbonIcon("layout-grid", this.t("openGrid"), () => void this.activateView());
 
     this.addCommand({
-      id: "open-harada-grid",
+      id: "open-grid",
       name: this.t("openGrid"),
       callback: () => void this.activateView()
     });
     this.addCommand({
-      id: "update-harada-summary",
+      id: "update-summary",
       name: this.t("updateOpenSummary"),
       callback: () => void this.openSummary()
     });
@@ -77,7 +77,6 @@ export default class HaradaPlugin extends Plugin {
 
   onunload(): void {
     if (this.summaryTimer !== null) window.clearTimeout(this.summaryTimer);
-    this.app.workspace.detachLeavesOfType(HARADA_VIEW_TYPE);
   }
 
   get language(): Language {

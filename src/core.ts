@@ -1,7 +1,6 @@
 import { translate, type TranslationKey } from "./i18n";
 import type {
   BoardData,
-  Direction,
   Habit,
   HabitStreak,
   HaradaSettings,

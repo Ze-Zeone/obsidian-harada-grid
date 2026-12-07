@@ -1,6 +1,6 @@
 {
   "name": "obsidian-harada-grid",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Expandable Harada method grid with linked habit notes and streak reports",
   "license": "MIT",
