@@ -1,0 +1,24 @@
+{
+  "name": "obsidian-harada-grid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Expandable Harada method grid with linked habit notes and streak reports",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "tsx --test tests/*.test.ts tests/*.test.cjs",
+    "install:local": "node scripts/install.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "harada-grid",
+  "name": "Harada Grid",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.7",
+  "description": "Expandable Harada grid with linked habit notes, daily completion tracking, and streak summaries. English and Russian.",
+  "author": "Zeone",
+  "isDesktopOnly": false
+}
