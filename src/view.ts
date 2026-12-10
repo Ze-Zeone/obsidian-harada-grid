@@ -1,6 +1,6 @@
 import { ItemView, Menu, WorkspaceLeaf, setIcon } from "obsidian";
 import { ConfirmModal, TextPromptModal } from "./modals";
-import { localDate } from "./core";
+import { DEFAULT_DIRECTION_COLORS, DEFAULT_GOAL_COLOR, localDate } from "./core";
 import { formatActionCount } from "./i18n";
 import type { Direction, Habit } from "./types";
 import type HaradaPlugin from "./main";
@@ -11,6 +11,7 @@ const BOARD_ORDER = [0, 1, 2, 7, -1, 3, 6, 5, 4];
 export class HaradaView extends ItemView {
   private completedToday = new Set<string>();
   private refreshVersion = 0;
+  private displayPanelOpen = false;
 
   constructor(leaf: WorkspaceLeaf, private readonly plugin: HaradaPlugin) {
     super(leaf);
@@ -69,6 +70,27 @@ export class HaradaView extends ItemView {
     });
     summaryButton.addEventListener("click", () => void this.plugin.openSummary());
 
+    const tools = root.createDiv("harada-view-tools");
+    const customizeButton = tools.createEl("button", {
+      cls: "harada-tool-button",
+      attr: { "aria-label": this.plugin.t("customizeColors"), title: this.plugin.t("customizeColors") }
+    });
+    setIcon(customizeButton, "sliders-horizontal");
+    if (this.displayPanelOpen) customizeButton.addClass("is-active");
+    customizeButton.addEventListener("click", () => {
+      this.displayPanelOpen = !this.displayPanelOpen;
+      this.render();
+    });
+
+    const settingsButton = tools.createEl("button", {
+      cls: "harada-tool-button",
+      attr: { "aria-label": this.plugin.t("openSettings"), title: this.plugin.t("openSettings") }
+    });
+    setIcon(settingsButton, "settings");
+    settingsButton.addEventListener("click", () => this.plugin.openSettings());
+
+    if (this.displayPanelOpen) this.renderDisplayPanel(root);
+
     const board = root.createDiv("harada-board");
     BOARD_ORDER.forEach((directionIndex, position) => {
       if (directionIndex === -1) {
@@ -84,8 +106,70 @@ export class HaradaView extends ItemView {
     help.createSpan({ text: this.plugin.t("helpResize") });
   }
 
+  private renderDisplayPanel(root: HTMLElement): void {
+    const panel = root.createDiv("harada-display-panel");
+    const header = panel.createDiv("harada-display-header");
+    header.createEl("h3", { text: this.plugin.t("displaySettings") });
+    const close = header.createEl("button", {
+      cls: "harada-tool-button",
+      attr: { "aria-label": this.plugin.t("close"), title: this.plugin.t("close") }
+    });
+    setIcon(close, "x");
+    close.addEventListener("click", () => {
+      this.displayPanelOpen = false;
+      this.render();
+    });
+
+    panel.createEl("p", {
+      cls: "harada-display-description",
+      text: this.plugin.t("displaySettingsDesc")
+    });
+    this.renderColorRow(panel, this.plugin.t("mainGoal"), this.plugin.settings.goalColor, -1);
+    this.plugin.board.directions.forEach((direction, index) => {
+      this.renderColorRow(panel, direction.title, this.plugin.settings.directionColors[index], index);
+    });
+
+    const reset = panel.createEl("button", {
+      cls: "harada-reset-colors",
+      text: this.plugin.t("resetColors")
+    });
+    reset.addEventListener("click", () => void this.resetColors());
+  }
+
+  private renderColorRow(panel: HTMLElement, name: string, color: string, directionIndex: number): void {
+    const row = panel.createDiv("harada-color-row");
+    row.createSpan({ text: name, cls: "harada-color-name" });
+    const input = row.createEl("input", {
+      cls: "harada-color-input",
+      attr: {
+        type: "color",
+        value: color,
+        "aria-label": `${this.plugin.t("customizeColors")}: ${name}`
+      }
+    });
+    input.addEventListener("change", () => void this.changeColor(directionIndex, input.value));
+  }
+
+  private async changeColor(directionIndex: number, color: string): Promise<void> {
+    if (directionIndex === -1) {
+      this.plugin.settings.goalColor = color;
+    } else {
+      this.plugin.settings.directionColors[directionIndex] = color;
+    }
+    await this.plugin.savePluginData();
+    this.render();
+  }
+
+  private async resetColors(): Promise<void> {
+    this.plugin.settings.goalColor = DEFAULT_GOAL_COLOR;
+    this.plugin.settings.directionColors = [...DEFAULT_DIRECTION_COLORS];
+    await this.plugin.savePluginData();
+    this.render();
+  }
+
   private renderCenter(): HTMLElement {
     const section = createSection("harada-center-section");
+    section.style.setProperty("--harada-accent", this.plugin.settings.goalColor);
     const grid = section.createDiv("harada-center-grid");
     BOARD_ORDER.forEach((directionIndex) => {
       if (directionIndex === -1) {
@@ -99,6 +183,7 @@ export class HaradaView extends ItemView {
           cls: `harada-center-direction harada-color-${directionIndex}`,
           text: direction.title
         });
+        button.style.setProperty("--harada-accent", this.plugin.settings.directionColors[directionIndex]);
         button.addEventListener("click", () => this.promptDirection(directionIndex));
       }
     });
@@ -107,6 +192,7 @@ export class HaradaView extends ItemView {
 
   private renderDirection(direction: Direction, directionIndex: number, position: number): HTMLElement {
     const section = createSection(`harada-section harada-color-${directionIndex}`);
+    section.style.setProperty("--harada-accent", this.plugin.settings.directionColors[directionIndex]);
     section.dataset.position = String(position);
     const grid = section.createDiv("harada-habit-grid");
     const cellCount = Math.max(8, direction.habits.length) + 1;

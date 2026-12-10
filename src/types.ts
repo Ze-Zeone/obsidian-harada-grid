@@ -24,6 +24,8 @@ export interface HaradaSettings {
   notesFolder: string;
   summaryPath: string;
   openNotesInNewTab: boolean;
+  goalColor: string;
+  directionColors: string[];
 }
 
 export interface PluginData {

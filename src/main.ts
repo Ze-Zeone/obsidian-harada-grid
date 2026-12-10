@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, TFolder, getLanguage, normalizePath } from "obsidian";
+import { Notice, Plugin, TFile, TFolder, getLanguage, normalizePath, type App } from "obsidian";
 import { resolveLanguage, translate, type TranslationKey } from "./i18n";
 import {
   DEFAULT_SETTINGS,
@@ -98,6 +98,14 @@ export default class HaradaPlugin extends Plugin {
       await leaf.setViewState({ type: HARADA_VIEW_TYPE, active: true });
     }
     await this.app.workspace.revealLeaf(leaf);
+  }
+
+  openSettings(): void {
+    const app = this.app as App & {
+      setting: { open: () => void; openTabById: (id: string) => void };
+    };
+    app.setting.open();
+    app.setting.openTabById(this.manifest.id);
   }
 
   refreshViews(): void {

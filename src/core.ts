@@ -8,12 +8,26 @@ import type {
   PluginData
 } from "./types";
 
+export const DEFAULT_GOAL_COLOR = "#8a5cf5";
+export const DEFAULT_DIRECTION_COLORS = [
+  "#e06c75",
+  "#e5a54b",
+  "#d6bd4f",
+  "#72b879",
+  "#4fb6ae",
+  "#61afef",
+  "#9b7ede",
+  "#c678dd"
+];
+
 export function createDefaultSettings(language: Language = "ru"): HaradaSettings {
   return {
     language: "auto",
     notesFolder: language === "en" ? "Harada/Habits" : "Harada/Привычки",
     summaryPath: language === "en" ? "Harada/Streaks.md" : "Harada/Стрики.md",
-    openNotesInNewTab: true
+    openNotesInNewTab: true,
+    goalColor: DEFAULT_GOAL_COLOR,
+    directionColors: [...DEFAULT_DIRECTION_COLORS]
   };
 }
 
@@ -108,7 +122,11 @@ export function normalizeData(value: unknown, language: Language = "ru"): Plugin
         : defaultSettings.summaryPath,
       openNotesInNewTab: typeof saved.settings?.openNotesInNewTab === "boolean"
         ? saved.settings.openNotesInNewTab
-        : DEFAULT_SETTINGS.openNotesInNewTab
+        : DEFAULT_SETTINGS.openNotesInNewTab,
+      goalColor: normalizeColor(saved.settings?.goalColor) ?? defaultSettings.goalColor,
+      directionColors: defaultSettings.directionColors.map((fallback, index) =>
+        normalizeColor(saved.settings?.directionColors?.[index]) ?? fallback
+      )
     },
     board: {
       version: 1,
@@ -118,6 +136,10 @@ export function normalizeData(value: unknown, language: Language = "ru"): Plugin
       directions
     }
   };
+}
+
+function normalizeColor(value: unknown): string | null {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
 }
 
 export function localDate(date = new Date()): string {

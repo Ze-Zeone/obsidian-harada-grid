@@ -1,5 +1,6 @@
 .harada-view {
   --harada-line: color-mix(in srgb, var(--background-modifier-border) 75%, transparent);
+  position: relative;
   padding: 20px;
   overflow: auto;
 }
@@ -11,6 +12,107 @@
   gap: 16px;
   max-width: 1120px;
   margin: 0 auto 18px;
+  padding-right: 42px;
+}
+
+.harada-view-tools {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.harada-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.harada-tool-button:hover,
+.harada-tool-button.is-active {
+  border-color: var(--harada-line);
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.harada-display-panel {
+  position: absolute;
+  top: 58px;
+  right: 20px;
+  z-index: 11;
+  width: 300px;
+  max-height: calc(100% - 78px);
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 30%);
+}
+
+.harada-display-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.harada-display-header h3 {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+}
+
+.harada-display-description {
+  margin: 8px 0 14px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+}
+
+.harada-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  border-bottom: 1px solid var(--harada-line);
+}
+
+.harada-color-name {
+  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small);
+}
+
+.harada-color-input {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.harada-reset-colors {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 14px;
 }
 
 .harada-heading h2 {
@@ -79,7 +181,7 @@
 
 .harada-habit {
   display: flex;
-  background: var(--background-primary);
+  background: color-mix(in srgb, var(--harada-accent) 4%, var(--background-primary));
   transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
 
@@ -212,9 +314,8 @@
 }
 
 .harada-center-section {
-  --harada-accent: var(--interactive-accent);
-  border-color: color-mix(in srgb, var(--interactive-accent) 35%, var(--harada-line));
-  background: color-mix(in srgb, var(--interactive-accent) 7%, var(--background-primary));
+  border-color: color-mix(in srgb, var(--harada-accent) 35%, var(--harada-line));
+  background: color-mix(in srgb, var(--harada-accent) 7%, var(--background-primary));
 }
 
 .harada-center-direction,
@@ -241,8 +342,8 @@
 }
 
 .harada-goal {
-  border-color: var(--interactive-accent);
-  background: var(--interactive-accent);
+  border-color: var(--harada-accent);
+  background: var(--harada-accent);
   color: var(--text-on-accent);
 }
 

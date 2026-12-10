@@ -12,6 +12,7 @@ An expandable Harada method board for Obsidian. Break one main goal into eight d
 - One-click daily completion with `- [x] YYYY-MM-DD` entries stored directly in habit notes.
 - A generated streak summary with current streak, best streak, total days, last completion date, and internal links.
 - English and Russian interfaces, including generated note templates and summaries.
+- Custom accent colors for the main goal and every direction, with a graph-style display panel and palette reset.
 - Automatic link updates when habit notes are renamed or moved.
 - Safe file handling: existing notes are not overwritten, and removing a cell does not delete its note.
 - Desktop and mobile support.
@@ -55,6 +56,9 @@ Alternatively, set the `VAULT_PATH` environment variable to your vault's absolut
 5. Click a habit name to open its note. Use the pencil to rename the cell or right-click for more actions.
 6. Click **✓** to toggle completion for today.
 7. Click **Open streak summary** to generate and open the report.
+8. Use the sliders button in the upper-right corner to customize the main goal and direction colors. The gear button opens plugin settings.
+
+Colors are saved in the vault and are not changed when the board is reset.
 
 Removing a cell only removes it from the board. The linked Markdown note and its history remain in the vault.
 
@@ -91,7 +95,7 @@ The integration test exercises the built `main.js` against an in-memory Obsidian
 
 ## Versioning and releases
 
-The plugin version is stored in `package.json` and `manifest.json`. `versions.json` maps plugin versions to the minimum compatible Obsidian version. Release tags use the exact semantic version without a `v` prefix, for example `1.0.2`.
+The plugin version is stored in `package.json` and `manifest.json`. `versions.json` maps plugin versions to the minimum compatible Obsidian version. Release tags use the exact semantic version without a `v` prefix, for example `1.1.0`.
 
 Pushing a version tag runs the GitHub Actions release workflow. It installs dependencies, runs the tests, builds the plugin, creates GitHub artifact attestations, and publishes `main.js`, `manifest.json`, and `styles.css` as release assets.
 
