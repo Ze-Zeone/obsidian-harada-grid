@@ -81,6 +81,21 @@
   line-height: 1.4;
 }
 
+.harada-preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--harada-line);
+}
+
+.harada-preset-select {
+  max-width: 165px;
+  min-width: 0;
+}
+
 .harada-color-row {
   display: flex;
   align-items: center;

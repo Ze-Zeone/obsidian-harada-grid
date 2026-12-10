@@ -1,6 +1,7 @@
 import { ItemView, Menu, WorkspaceLeaf, setIcon } from "obsidian";
 import { ConfirmModal, TextPromptModal } from "./modals";
-import { DEFAULT_DIRECTION_COLORS, DEFAULT_GOAL_COLOR, localDate } from "./core";
+import { localDate } from "./core";
+import { COLOR_PRESETS, DEFAULT_DIRECTION_COLORS, DEFAULT_GOAL_COLOR, getMatchingColorPreset } from "./palettes";
 import { formatActionCount } from "./i18n";
 import type { Direction, Habit } from "./types";
 import type HaradaPlugin from "./main";
@@ -124,6 +125,7 @@ export class HaradaView extends ItemView {
       cls: "harada-display-description",
       text: this.plugin.t("displaySettingsDesc")
     });
+    this.renderPresetRow(panel);
     this.renderColorRow(panel, this.plugin.t("mainGoal"), this.plugin.settings.goalColor, -1);
     this.plugin.board.directions.forEach((direction, index) => {
       this.renderColorRow(panel, direction.title, this.plugin.settings.directionColors[index], index);
@@ -134,6 +136,40 @@ export class HaradaView extends ItemView {
       text: this.plugin.t("resetColors")
     });
     reset.addEventListener("click", () => void this.resetColors());
+  }
+
+  private renderPresetRow(panel: HTMLElement): void {
+    const row = panel.createDiv("harada-preset-row");
+    row.createSpan({ text: this.plugin.t("colorPreset"), cls: "harada-color-name" });
+    const select = row.createEl("select", {
+      cls: "harada-preset-select",
+      attr: { "aria-label": this.plugin.t("colorPreset") }
+    });
+    select.createEl("option", {
+      value: "custom",
+      text: this.plugin.t("customPalette"),
+      attr: { disabled: true }
+    });
+    for (const preset of COLOR_PRESETS) {
+      select.createEl("option", {
+        value: preset.id,
+        text: this.plugin.t(preset.labelKey)
+      });
+    }
+    select.value = getMatchingColorPreset(
+      this.plugin.settings.goalColor,
+      this.plugin.settings.directionColors
+    );
+    select.addEventListener("change", () => void this.applyColorPreset(select.value));
+  }
+
+  private async applyColorPreset(id: string): Promise<void> {
+    const preset = COLOR_PRESETS.find((candidate) => candidate.id === id);
+    if (!preset) return;
+    this.plugin.settings.goalColor = preset.goalColor;
+    this.plugin.settings.directionColors = [...preset.directionColors];
+    await this.plugin.savePluginData();
+    this.render();
   }
 
   private renderColorRow(panel: HTMLElement, name: string, color: string, directionIndex: number): void {

@@ -1,4 +1,6 @@
 import { translate, type TranslationKey } from "./i18n";
+import { DEFAULT_DIRECTION_COLORS, DEFAULT_GOAL_COLOR } from "./palettes";
+export { DEFAULT_DIRECTION_COLORS, DEFAULT_GOAL_COLOR } from "./palettes";
 import type {
   BoardData,
   Habit,
@@ -7,18 +9,6 @@ import type {
   Language,
   PluginData
 } from "./types";
-
-export const DEFAULT_GOAL_COLOR = "#8a5cf5";
-export const DEFAULT_DIRECTION_COLORS = [
-  "#e06c75",
-  "#e5a54b",
-  "#d6bd4f",
-  "#72b879",
-  "#4fb6ae",
-  "#61afef",
-  "#9b7ede",
-  "#c678dd"
-];
 
 export function createDefaultSettings(language: Language = "ru"): HaradaSettings {
   return {
