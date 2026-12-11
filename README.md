@@ -4,7 +4,7 @@
 
 An expandable Harada method board for Obsidian. Break one main goal into eight directions and 64 actions, link every action to a Markdown note, and track daily habit streaks.
 
-![Harada Grid board with the color customization panel open](docs/images/harada-grid-display-settings.png)
+![Harada Grid board with the color customization panel open](docs/images/coloring.jpg)
 
 ## Features
 
