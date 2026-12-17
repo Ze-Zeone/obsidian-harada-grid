@@ -96,8 +96,32 @@ class FakeVault {
   }
 }
 
+class FakeFileManager {
+  constructor(vault) {
+    this.vault = vault;
+    this.renames = [];
+    this.failNextRename = false;
+  }
+
+  async renameFile(file, newPath) {
+    if (this.failNextRename) {
+      this.failNextRename = false;
+      throw new Error("Rename failed");
+    }
+    assert.equal(this.vault.files.has(newPath), false, `File already exists: ${newPath}`);
+    const oldPath = file.path;
+    this.vault.files.delete(oldPath);
+    file.path = newPath;
+    this.vault.files.set(newPath, file);
+    this.renames.push({ oldPath, newPath });
+    const handler = this.vault.handlers.get("rename");
+    if (handler) handler(file, oldPath);
+  }
+}
+
 function createApp() {
   const vault = new FakeVault();
+  const fileManager = new FakeFileManager(vault);
   const opened = [];
   const workspace = {
     getLeavesOfType: () => [],
@@ -108,11 +132,11 @@ function createApp() {
     revealLeaf: async () => undefined,
     detachLeavesOfType: () => undefined
   };
-  return { app: { vault, workspace }, vault, opened };
+  return { app: { vault, fileManager, workspace }, vault, fileManager, opened };
 }
 
-test("built plugin creates notes, expands directions, tracks streaks and protects user files", async () => {
-  const { app, vault, opened } = createApp();
+test("built plugin creates and renames notes, expands directions, tracks streaks and protects user files", async () => {
+  const { app, vault, fileManager, opened } = createApp();
   const plugin = new HaradaPlugin();
   plugin.app = app;
   plugin.loadData = async () => null;
@@ -144,6 +168,7 @@ test("built plugin creates notes, expands directions, tracks streaks and protect
   assert.ok(note instanceof TFile);
   assert.match(note.content, /# Прогулка/);
   assert.match(note.content, /harada_habit:/);
+  assert.doesNotMatch(note.content, /harada_direction:/);
 
   await plugin.openHabit(0, 0);
   assert.deepEqual(opened, [habit.notePath]);
@@ -159,6 +184,37 @@ test("built plugin creates notes, expands directions, tracks streaks and protect
   assert.match(note.content, /- \[ \] \d{4}-\d{2}-\d{2}/);
   await plugin.updateSummary();
   assert.match(summary.content, /\| Здоровье \| .* \| 0 \| 0 \| 0 \| — \|/);
+
+  const previousPath = habit.notePath;
+  const previousContent = note.content;
+  assert.equal(await plugin.setHabitTitle(0, 0, "Утренняя прогулка"), true);
+  const renamedPath = "Harada/Привычки/Утренняя прогулка.md";
+  assert.equal(habit.title, "Утренняя прогулка");
+  assert.equal(habit.notePath, renamedPath);
+  assert.equal(note.path, renamedPath);
+  assert.equal(vault.getFileByPath(previousPath), null);
+  assert.equal(vault.getFileByPath(renamedPath), note);
+  assert.equal(note.content, previousContent.replace("# Прогулка", "# Утренняя прогулка"));
+  assert.deepEqual(fileManager.renames, [{ oldPath: previousPath, newPath: renamedPath }]);
+  assert.match(summary.content, /\[\[Harada\/Привычки\/Утренняя прогулка\\\|Утренняя прогулка\]\]/);
+  await plugin.openHabit(0, 0);
+  assert.deepEqual(opened, [previousPath, renamedPath]);
+
+  await vault.create("Harada/Привычки/Занято.md", "Чужая заметка");
+  assert.equal(await plugin.setHabitTitle(0, 0, "Занято"), false);
+  assert.equal(habit.title, "Утренняя прогулка");
+  assert.equal(habit.notePath, renamedPath);
+  assert.equal(note.content, previousContent.replace("# Прогулка", "# Утренняя прогулка"));
+  assert.equal(vault.getFileByPath("Harada/Привычки/Занято.md").content, "Чужая заметка");
+  assert.match(Notice.messages.at(-1), /уже существует/);
+
+  fileManager.failNextRename = true;
+  assert.equal(await plugin.setHabitTitle(0, 0, "Неудачное имя"), false);
+  assert.equal(habit.title, "Утренняя прогулка");
+  assert.equal(habit.notePath, renamedPath);
+  assert.equal(note.path, renamedPath);
+  assert.equal(note.content, previousContent.replace("# Прогулка", "# Утренняя прогулка"));
+  assert.match(Notice.messages.at(-1), /Не удалось переименовать/);
 
   await plugin.addHabit(0);
   assert.equal(plugin.board.directions[0].habits.length, 9);

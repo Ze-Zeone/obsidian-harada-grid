@@ -1,3 +1,17 @@
+.harada-text-prompt-setting .setting-item-info {
+  flex: 0 0 auto;
+}
+
+.harada-text-prompt-setting .setting-item-control {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.harada-text-prompt-setting input[type="text"] {
+  width: 100%;
+  max-width: 300px;
+}
+
 .harada-view {
   --harada-line: color-mix(in srgb, var(--background-modifier-border) 75%, transparent);
   position: relative;

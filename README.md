@@ -61,12 +61,14 @@ Alternatively, set the `VAULT_PATH` environment variable to your vault's absolut
 2. Click the center cell to set your main goal.
 3. Click a direction name to rename it.
 4. Click an empty action cell, enter a habit name, and the plugin will create its note.
-5. Click a habit name to open its note. Use the pencil to rename the cell or right-click for more actions.
+5. Click a habit name to open its note. Use the pencil to rename the habit, its note file, and a matching top-level heading, or right-click for more actions.
 6. Click **✓** to toggle completion for today.
 7. Click **Open streak summary** to generate and open the report.
 8. Use the sliders button in the upper-right corner to customize the main goal and direction colors. The gear button opens plugin settings.
 
 Colors are saved in the vault and are not changed when the board is reset. The preset dropdown includes the default Harada palette and five custom themes: Monochrome, Rainbow, Ocean, Sunset, and Forest. Editing an individual color switches the preset to Custom palette.
+
+Renaming a habit preserves its note content and completion history. If a file with the new name already exists, the rename is cancelled and that file is left untouched. A customized top-level heading is preserved when it does not match the previous habit name.
 
 Removing a cell only removes it from the board. The linked Markdown note and its history remain in the vault.
 

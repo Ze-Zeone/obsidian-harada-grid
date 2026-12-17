@@ -7,6 +7,7 @@ import {
   extractCompletionDates,
   localDate,
   normalizeData,
+  renameHabitHeading,
   shiftDate,
   toggleCompletion
 } from "../src/core";
@@ -81,6 +82,26 @@ test("date arithmetic handles month and leap-year boundaries", () => {
   assert.equal(shiftDate("2028-02-28", 1), "2028-02-29");
   const streak = calculateStreak("- [x] 2028-02-28\n- [x] 2028-02-29\n- [x] 2028-03-01", "2028-03-01");
   assert.equal(streak.current, 3);
+});
+
+test("habit heading rename updates only the exact matching top-level heading", () => {
+  const original = [
+    "# Sleep  ",
+    "Sleep remains ordinary text.",
+    "## Sleep",
+    "# Custom title",
+    "- [x] 2026-12-07"
+  ].join("\n");
+  const renamed = renameHabitHeading(original, "Sleep", "Sleeping");
+  assert.equal(renamed, original.replace("# Sleep  ", "# Sleeping  "));
+  assert.equal(renameHabitHeading("# Custom title\n", "Sleep", "Sleeping"), "# Custom title\n");
+});
+
+test("habit heading rename escapes regular expression characters", () => {
+  assert.equal(
+    renameHabitHeading("# Sleep [deep] (v1.0)\n", "Sleep [deep] (v1.0)", "Sleeping"),
+    "# Sleeping\n"
+  );
 });
 
 test("toggle adds and removes only the selected day", () => {

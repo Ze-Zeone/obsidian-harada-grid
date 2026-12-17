@@ -170,6 +170,13 @@ export function extractCompletionDates(content: string): Set<string> {
   return dates;
 }
 
+export function renameHabitHeading(content: string, previousTitle: string, title: string): string {
+  if (!previousTitle || previousTitle === title) return content;
+  const escapedTitle = previousTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const heading = new RegExp(`^(#[ \\t]+)${escapedTitle}([ \\t]*)$`, "m");
+  return content.replace(heading, (_match, prefix: string, trailing: string) => `${prefix}${title}${trailing}`);
+}
+
 export function toggleCompletion(
   content: string,
   date: string,

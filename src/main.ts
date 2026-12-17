@@ -9,6 +9,7 @@ import {
   localDate,
   normalizeData,
   normalizeSummaryPath,
+  renameHabitHeading,
   toggleCompletion,
   type SummaryEntry
 } from "./core";
@@ -117,12 +118,41 @@ export default class HaradaPlugin extends Plugin {
   async setHabitTitle(directionIndex: number, habitIndex: number, title: string): Promise<boolean> {
     const habit = this.board.directions[directionIndex].habits[habitIndex];
     const previousTitle = habit.title;
-    habit.title = title;
-    const file = await this.ensureHabitNote(directionIndex, habitIndex);
-    if (!file) {
-      habit.title = previousTitle;
-      return false;
+    const existing = habit.notePath ? this.app.vault.getFileByPath(habit.notePath) : null;
+
+    if (existing) {
+      const folder = getParentPath(existing.path);
+      const baseName = sanitizeFileName(title, this.t("newHabitDefault"));
+      const path = normalizePath(folder ? `${folder}/${baseName}.md` : `${baseName}.md`);
+      const conflict = this.app.vault.getAbstractFileByPath(path);
+      if (conflict && conflict !== existing) {
+        new Notice(this.t("noteRenameConflict", { path }));
+        return false;
+      }
+
+      const content = await this.app.vault.read(existing);
+      const updatedContent = renameHabitHeading(content, previousTitle, title);
+      try {
+        if (updatedContent !== content) await this.app.vault.modify(existing, updatedContent);
+        if (path !== existing.path) await this.app.fileManager.renameFile(existing, path);
+      } catch {
+        if (updatedContent !== content) {
+          await this.app.vault.modify(existing, content).catch(() => undefined);
+        }
+        new Notice(this.t("noteRenameFailed"));
+        return false;
+      }
+      habit.notePath = existing.path;
+    } else {
+      habit.title = title;
+      const file = await this.ensureHabitNote(directionIndex, habitIndex);
+      if (!file) {
+        habit.title = previousTitle;
+        return false;
+      }
     }
+
+    habit.title = title;
     await this.savePluginData();
     await this.updateSummary();
     this.refreshViews();
@@ -222,8 +252,7 @@ export default class HaradaPlugin extends Plugin {
   }
 
   private async ensureHabitNote(directionIndex: number, habitIndex: number): Promise<TFile | null> {
-    const direction = this.board.directions[directionIndex];
-    const habit = direction.habits[habitIndex];
+    const habit = this.board.directions[directionIndex].habits[habitIndex];
     if (habit.notePath) {
       const existing = this.app.vault.getFileByPath(habit.notePath);
       if (existing) return existing;
@@ -244,7 +273,6 @@ export default class HaradaPlugin extends Plugin {
       "---",
       "tags: [harada]",
       `harada_habit: ${habit.id}`,
-      `harada_direction: ${direction.id}`,
       "---",
       "",
       `# ${habit.title || this.t("newHabitDefault")}`,

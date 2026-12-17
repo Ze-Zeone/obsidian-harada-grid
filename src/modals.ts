@@ -20,9 +20,10 @@ export class TextPromptModal extends Modal {
     this.titleEl.setText(this.heading);
     let inputValue = this.initialValue;
 
-    new Setting(this.contentEl)
-      .setName(translate(this.language, "modalName"))
-      .addText((text) => {
+    const nameSetting = new Setting(this.contentEl)
+      .setName(translate(this.language, "modalName"));
+    nameSetting.settingEl.addClass("harada-text-prompt-setting");
+    nameSetting.addText((text) => {
         text.setPlaceholder(this.placeholder).setValue(this.initialValue);
         text.onChange((value) => {
           inputValue = value;
